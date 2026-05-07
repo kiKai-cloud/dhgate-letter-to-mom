@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>A Letter to Mom — DHgate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:    #efe8d8;
+    --paper-2:  #e8dfca;
+    --ink:      #1c1a16;
+    --ink-soft: rgba(28, 26, 22, 0.55);
+    --ink-faint:rgba(28, 26, 22, 0.32);
+    --string:   rgba(28, 26, 22, 0.18);
+    --accent:   #8a4a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Special Elite', 'Courier New', monospace;
+    -webkit-font-smoothing: antialiased;
+    cursor: crosshair;
+    overscroll-behavior: none;
+  }
+
+  /* Paper grain + vignette */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(60, 40, 20, 0.12) 100%),
+      radial-gradient(circle at 20% 30%, rgba(210, 190, 150, 0.25), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(210, 190, 150, 0.18), transparent 50%);
+    mix-blend-mode: multiply;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: 0.5;
+  }
+
+  canvas {
+    display: block;
+    position: absolute;
+    top: 0; left: 0;
+    z-index: 0;
+  }
+
+  /* Corner marks */
+  .corner {
+    position: fixed;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(28, 26, 22, 0.28);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .corner.tl { top: 14px; left: 14px;    border-top: 1px solid; border-left: 1px solid; }
+  .corner.tr { top: 14px; right: 14px;   border-top: 1px solid; border-right: 1px solid; }
+  .corner.bl { bottom: 14px; left: 14px; border-bottom: 1px solid; border-left: 1px solid; }
+  .corner.br { bottom: 14px; right: 14px;border-bottom: 1px solid; border-right: 1px solid; }
+
+  /* Title bar */
+  .titlebar {
+    position: fixed;
+    top: 26px;
+    left: 32px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .titlebar .brand {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+  }
+  .titlebar .brand::before {
+    content: "—— ";
+    letter-spacing: -0.1em;
+  }
+  .titlebar .occ {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 9px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    margin-left: 2px;
+  }
+
+  /* Top-right controls */
+  .controls {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+  }
+  .btn {
+    background: transparent;
+    border: 1px solid rgba(28, 26, 22, 0.25);
+    padding: 7px 14px;
+    font-family: 'Special Elite', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 180ms ease;
+    border-radius: 1px;
+    min-height: 34px;
+  }
+  .btn:hover, .btn:active {
+    background: rgba(28, 26, 22, 0.06);
+    color: var(--ink);
+    border-color: rgba(28, 26, 22, 0.5);
+  }
+  .btn-primary {
+    background: rgba(28, 26, 22, 0.85);
+    color: var(--paper);
+    border-color: rgba(28, 26, 22, 0.85);
+  }
+  .btn-primary:hover, .btn-primary:active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+  }
+
+  /* Hint at bottom */
+  .hint {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    z-index: 10;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 2s ease 1s;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .hint.fade { opacity: 0; }
+
+  /* Record tooltip */
+  .record-pill {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(255, 253, 247, 0.7);
+    border: 1px solid rgba(28, 26, 22, 0.22);
+    font-family: 'Special Elite', monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: all 200ms ease;
+  }
+  .record-pill:hover {
+    background: rgba(255, 253, 247, 0.95);
+    color: var(--ink);
+    border-color: rgba(28, 26, 22, 0.5);
+  }
+  .record-pill::before {
+    content: "●";
+    color: var(--accent);
+    font-size: 11px;
+    margin-right: 2px;
+    animation: pulseDot 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.55; }
+    50%      { opacity: 1; }
+  }
+
+  /* In-place editing visual cue */
+  .edit-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 26, 22, 0.32);
+    backdrop-filter: blur(2px);
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px 24px;
+  }
+  .edit-overlay.show { display: flex; }
+  .edit-paper {
+    width: 100%;
+    max-width: 600px;
+    max-height: 100%;
+    background: var(--paper);
+    border: 1px solid rgba(28, 26, 22, 0.25);
+    box-shadow: 0 30px 100px rgba(0,0,0,0.25);
+    padding: 28px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .edit-paper h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .edit-paper .label {
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .edit-paper textarea {
+    width: 100%;
+    min-height: 220px;
+    padding: 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 14px;
+    line-height: 1.85;
+    background: rgba(255, 253, 247, 0.85);
+    color: var(--ink);
+    border: 1px solid rgba(28, 26, 22, 0.2);
+    resize: vertical;
+    outline: none;
+    border-radius: 0;
+  }
+  .edit-paper textarea:focus { border-color: rgba(28, 26, 22, 0.55); }
+  .edit-paper .row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .edit-paper .row .left {
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.16em;
+  }
+  .edit-paper .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Record-tip modal */
+  .modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 26, 22, 0.55);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-back.show { display: flex; }
+  .modal {
+    background: var(--paper);
+    max-width: 460px;
+    width: 100%;
+    padding: 28px 26px 22px;
+    border: 1px solid rgba(28, 26, 22, 0.2);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+  .modal .intro {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+  .modal h4 {
+    font-family: 'Special Elite', monospace;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-top: 16px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed rgba(28, 26, 22, 0.2);
+  }
+  .modal ol {
+    padding-left: 22px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .modal ol li { margin-bottom: 4px; }
+  .modal .close-row {
+    margin-top: 22px;
+    text-align: right;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .titlebar { top: 18px; left: 18px; }
+    .titlebar .brand { font-size: 16px; }
+    .titlebar .occ { font-size: 8px; letter-spacing: 0.26em; }
+    .controls { top: 18px; right: 18px; }
+    .btn { padding: 7px 11px; font-size: 9px; letter-spacing: 0.18em; }
+    .hint { font-size: 9px; letter-spacing: 0.22em; bottom: 80px; }
+    .record-pill { bottom: 18px; right: 18px; padding: 7px 10px; font-size: 8px; letter-spacing: 0.18em; }
+    .edit-paper { padding: 22px 18px 16px; }
+  }
+  @media (max-width: 380px) {
+    .controls .btn:nth-child(2) { display: none; } /* hide Recall on tiny screens */
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="titlebar">
+  <span class="brand">a letter, unfastened</span>
+  <span class="occ">Mother's Day · 2026</span>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" id="editBtn">Write</button>
+  <button class="btn" id="resetBtn">Recall</button>
+</div>
+
+<div class="hint" id="hint">move your cursor to set the words free</div>
+
+<button class="record-pill" id="recordTipBtn" aria-label="How to record">
+  Record &amp; share
+</button>
+
+<!-- Edit overlay -->
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-paper">
+    <h3>Write your letter</h3>
+    <span class="label">Edit any part — keep it, change it, make it yours.</span>
+    <textarea id="textInput" spellcheck="true" autocomplete="off"></textarea>
+    <div class="row">
+      <span class="left">Tip: keep it short — a few lines fly best.</span>
+      <div class="actions">
+        <button class="btn" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="applyBtn">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Record tip modal -->
+<div class="modal-back" id="recordModal">
+  <div class="modal">
+    <h3>Send her this moment</h3>
+    <div class="intro">
+      The most beautiful version of this isn't a screenshot — it's a video.
+      Record your screen while you stir the words around, then send the
+      clip to her. Here's how:
+    </div>
+
+    <h4>iPhone / iPad</h4>
+    <ol>
+      <li>Open Control Center (swipe down from top-right corner)</li>
+      <li>Tap the screen-record circle ●</li>
+      <li>Wait for the 3-second countdown, then come back here</li>
+      <li>To stop: tap the red bar at the top of the screen</li>
+      <li>Find your video in Photos, then send it to Mom</li>
+    </ol>
+
+    <h4>Android</h4>
+    <ol>
+      <li>Pull down the quick-settings panel (twice)</li>
+      <li>Tap "Screen recorder" (you may need to add it to your tiles first)</li>
+      <li>Choose audio &amp; tap "Start"</li>
+      <li>Stop from the notification when you're done</li>
+    </ol>
+
+    <h4>Mac</h4>
+    <ol>
+      <li>Press <strong>Shift + Command + 5</strong></li>
+      <li>Choose "Record Selected Portion" or "Record Entire Screen"</li>
+      <li>Click Record, interact with the page, then stop from the menu bar</li>
+    </ol>
+
+    <h4>Windows</h4>
+    <ol>
+      <li>Press <strong>Win + G</strong> to open Game Bar</li>
+      <li>Click the record button (or press Win + Alt + R)</li>
+      <li>Stop the same way — find clips in Videos / Captures</li>
+    </ol>
+
+    <div class="close-row">
+      <button class="btn btn-primary" id="closeRecordBtn">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- setup ---------- */
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const hint = document.getElementById("hint");
+
+  let W = 0, H = 0;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* ---------- the letter ---------- */
+  let poem = [
+    "Hi Mom,",
+    "",
+    "There's something I gotta get out",
+    "from my chest…",
+    "",
+    "",
+    "",
+    "                Lots of Love,",
+    "                From — You.",
+    "",
+    "",
+    "(tap WRITE to fill in your own words)"
+  ].join("\n");
+
+  /* ---------- font-size responsive ---------- */
+  function computeFontSize() {
+    const base = Math.min(W, H);
+    if (base < 520)  return 12;
+    if (base < 780)  return 14;
+    if (base < 1100) return 15;
+    return 16;
+  }
+  let FONT_SIZE = 16;
+  let LINE_HEIGHT_MULT = 1.85;
+
+  /* ---------- flying character ---------- */
+  class Kite {
+    constructor(ch, originX, originY) {
+      this.ch = ch;
+      this.isSpace = (ch === " " || ch === "\t");
+      this.originX = originX;
+      this.originY = originY;
+      this.x = originX;
+      this.y = originY;
+      this.vx = 0;
+      this.vy = 0;
+      this.lastPushTime = -Infinity;
+      this.returnSpeed = 0.35 + Math.random() * 1.4;
+      this.returnDelay = 14 + Math.random() * 4;
+      this.rot = 0;
+      this.targetRot = 0;
+      this.nox = Math.random() * 1000;
+      this.noy = Math.random() * 1000;
+      this.noStep = 0.005 + Math.random() * 0.01;
+    }
+
+    push(fx, fy) {
+      this.vx += fx;
+      this.vy += fy;
+      this.lastPushTime = performance.now();
+    }
+
+    update(now) {
+      const dx = this.originX - this.x;
+      const dy = this.originY - this.y;
+      const distFromHome = Math.sqrt(dx*dx + dy*dy);
+
+      const idle = (now - this.lastPushTime) / 1000;
+      const t = Math.max(0, Math.min(1, (idle - this.returnDelay) / 2.5));
+
+      const kFly = 0.0009;
+      const kHome = 0.012 * this.returnSpeed;
+      const k = kFly + (kHome - kFly) * t;
+
+      const dFly = 0.992;
+      const dHome = 0.89;
+      const damp = dFly + (dHome - dFly) * t;
+
+      this.vx += dx * k;
+      this.vy += dy * k;
+      this.vx *= damp;
+      this.vy *= damp;
+
+      if (t < 1 && distFromHome > 2) {
+        this.nox += this.noStep;
+        this.noy += this.noStep;
+        const wind = 0.035;
+        this.vx += Math.sin(this.nox * 1.3) * wind;
+        this.vy += Math.cos(this.noy * 1.1) * wind * 0.8 - 0.003;
+        this.vx += (Math.random() - 0.5) * 0.04;
+        this.vy += (Math.random() - 0.5) * 0.04;
+      }
+
+      this.x += this.vx;
+      this.y += this.vy;
+
+      const speed = Math.sqrt(this.vx*this.vx + this.vy*this.vy);
+      if (speed > 0.25 && distFromHome > 10 && t < 0.9) {
+        const ang = Math.atan2(this.vy, this.vx);
+        this.targetRot = Math.max(-0.6, Math.min(0.6, Math.sin(ang) * 0.8));
+      } else {
+        this.targetRot *= 0.9;
+      }
+      this.rot += (this.targetRot - this.rot) * 0.1;
+    }
+
+    drawString(ctx) {
+      if (this.isSpace) return;
+      const dx = this.x - this.originX;
+      const dy = this.y - this.originY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 2.5) return;
+
+      const a = Math.min(0.22, 0.03 + dist / 600);
+      ctx.strokeStyle = `rgba(28, 26, 22, ${a})`;
+      ctx.lineWidth = 0.45;
+
+      const mx = (this.originX + this.x) / 2;
+      const my = (this.originY + this.y) / 2;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const sag = Math.min(dist * 0.08, 14);
+      const sway = Math.sin(this.nox * 0.8) * Math.min(dist * 0.06, 9);
+      const cx = mx + nx * sway;
+      const cy = my + ny * sway + sag;
+
+      ctx.beginPath();
+      ctx.moveTo(this.originX, this.originY);
+      ctx.quadraticCurveTo(cx, cy, this.x, this.y);
+      ctx.stroke();
+    }
+
+    drawChar(ctx) {
+      if (this.isSpace) return;
+      const dx = this.x - this.originX;
+      const dy = this.y - this.originY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      if (dist > 6) ctx.rotate(this.rot);
+      const inkDark = Math.min(0.95, 0.78 + dist / 800);
+      ctx.fillStyle = `rgba(22, 20, 16, ${inkDark})`;
+      ctx.fillText(this.ch, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  /* ---------- layout ---------- */
+  let kites = [];
+
+  function layout() {
+    kites = [];
+    FONT_SIZE = computeFontSize();
+    const fontSpec = `${FONT_SIZE}px 'Special Elite', 'Courier New', monospace`;
+    ctx.font = fontSpec;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
+    const lines = poem.split("\n");
+    const lineHeight = FONT_SIZE * LINE_HEIGHT_MULT;
+    const totalHeight = lines.length * lineHeight;
+
+    let maxWidth = 0;
+    for (const line of lines) {
+      const w = ctx.measureText(line).width;
+      if (w > maxWidth) maxWidth = w;
+    }
+
+    const startY = (H - totalHeight) / 2 + lineHeight / 2;
+    const startX = (W - maxWidth) / 2;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      let x = startX;
+      for (const ch of line) {
+        const cw = ctx.measureText(ch).width;
+        kites.push(new Kite(ch, x + cw / 2, startY + i * lineHeight));
+        x += cw;
+      }
+    }
+  }
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width  = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    layout();
+  }
+
+  /* ---------- input ---------- */
+  let mouseX = 0, mouseY = 0;
+  let lastMX = 0, lastMY = 0;
+  let mouseReady = false;
+
+  function pointerMove(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = clientX - rect.left;
+    mouseY = clientY - rect.top;
+
+    if (!mouseReady) {
+      lastMX = mouseX;
+      lastMY = mouseY;
+      mouseReady = true;
+      return;
+    }
+
+    const dx = mouseX - lastMX;
+    const dy = mouseY - lastMY;
+    const speed = Math.sqrt(dx*dx + dy*dy);
+
+    if (speed > 0.6) {
+      const radius = FONT_SIZE * 4.5;
+      const radiusSq = radius * radius;
+      const forceScale = 0.22 + Math.min(0.22, speed / 80);
+
+      for (let i = 0; i < kites.length; i++) {
+        const k = kites[i];
+        if (k.isSpace) continue;
+        const cdx = k.x - mouseX;
+        const cdy = k.y - mouseY;
+        const d2 = cdx*cdx + cdy*cdy;
+        if (d2 < radiusSq) {
+          const falloff = 1 - Math.sqrt(d2) / radius;
+          const dist = Math.sqrt(d2) || 1;
+          const outX = cdx / dist;
+          const outY = cdy / dist;
+          const blend = 0.25;
+          const fx = (dx * (1 - blend) + outX * speed * blend) * forceScale * falloff;
+          const fy = (dy * (1 - blend) + outY * speed * blend) * forceScale * falloff;
+          k.push(fx, fy);
+        }
+      }
+
+      hint.classList.add("fade");
+    }
+
+    lastMX = mouseX;
+    lastMY = mouseY;
+  }
+
+  window.addEventListener("mousemove", (e) => pointerMove(e.clientX, e.clientY));
+  window.addEventListener("mouseleave", () => { mouseReady = false; });
+
+  window.addEventListener("touchstart", (e) => {
+    mouseReady = false;
+    if (e.touches[0]) pointerMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches[0]) pointerMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  /* ---------- animate ---------- */
+  function frame() {
+    const now = performance.now();
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < kites.length; i++) kites[i].update(now);
+    for (let i = 0; i < kites.length; i++) kites[i].drawString(ctx);
+    ctx.font = `${FONT_SIZE}px 'Special Elite', 'Courier New', monospace`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    for (let i = 0; i < kites.length; i++) kites[i].drawChar(ctx);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- UI ---------- */
+  const editOverlay = document.getElementById("editOverlay");
+  const textInput = document.getElementById("textInput");
+
+  function openEditor() {
+    textInput.value = poem;
+    editOverlay.classList.add("show");
+    setTimeout(() => textInput.focus(), 50);
+  }
+  function closeEditor() {
+    editOverlay.classList.remove("show");
+  }
+
+  document.getElementById("editBtn").addEventListener("click", openEditor);
+  document.getElementById("cancelBtn").addEventListener("click", closeEditor);
+  document.getElementById("applyBtn").addEventListener("click", () => {
+    poem = textInput.value || poem;
+    layout();
+    closeEditor();
+  });
+  // Click outside the paper closes
+  editOverlay.addEventListener("click", (e) => {
+    if (e.target === editOverlay) closeEditor();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    const now = performance.now();
+    for (const k of kites) {
+      k.lastPushTime = now - (k.returnDelay + 1) * 1000;
+    }
+  });
+
+  // Record tip modal
+  const recordModal = document.getElementById("recordModal");
+  document.getElementById("recordTipBtn").addEventListener("click", () => {
+    recordModal.classList.add("show");
+  });
+  document.getElementById("closeRecordBtn").addEventListener("click", () => {
+    recordModal.classList.remove("show");
+  });
+  recordModal.addEventListener("click", (e) => {
+    if (e.target === recordModal) recordModal.classList.remove("show");
+  });
+
+  // Esc closes overlays
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      editOverlay.classList.remove("show");
+      recordModal.classList.remove("show");
+    }
+  });
+
+  /* ---------- start ---------- */
+  function start() {
+    resize();
+    requestAnimationFrame(frame);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(start);
+  } else {
+    window.addEventListener("load", start);
+  }
+
+  window.addEventListener("resize", () => {
+    const prev = kites.map(k => ({
+      ratioX: k.x / W, ratioY: k.y / H,
+      vx: k.vx, vy: k.vy,
+      lastPushTime: k.lastPushTime,
+      rot: k.rot, targetRot: k.targetRot
+    }));
+    resize();
+    if (prev.length === kites.length) {
+      for (let i = 0; i < kites.length; i++) {
+        kites[i].x = prev[i].ratioX * W;
+        kites[i].y = prev[i].ratioY * H;
+        kites[i].vx = prev[i].vx;
+        kites[i].vy = prev[i].vy;
+        kites[i].lastPushTime = prev[i].lastPushTime;
+        kites[i].rot = prev[i].rot;
+        kites[i].targetRot = prev[i].targetRot;
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
